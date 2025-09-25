@@ -43,28 +43,22 @@ conda env create -f environment.yml
 conda activate hievi
 ```
 
-Clone this project onto a local folder
-```bash
-cd your_folder
-git clone https://github.com/pswapnesh/HieViSearch.git
-```
-
 
 ## 🚀 Usage
 ```bash
-python hievi.py \
+hievi \
   --experiment_name test \
   --query_fasta_path test/test.fasta \
-  --faiss_index_path path/to/faissbin.bin \
+  --model_name esm2_t36_3B_UR50D \
   --output_folder path/to/output
 ```
 To output only the nearest neighbours of your genomes (relatively faster)
 ```bash
-python hievi_search.py \
+hievi-search \
   --experiment_name test \
   --query_fasta_path test/test.fasta \
-  --faiss_index_path path/to/faissbin.bin \
-  --output_folder path/to/output
+  --model_name esm2_t36_3B_UR50D \
+  --output_folder path/to/output \
   --k_neighbours 64
 ```
 

@@ -1,0 +1,14 @@
+{
+  "esm2_t36_3B_UR50D": {
+    "faiss_index_url": "https://zenodo.org/records/17018992/files/Inphared_14Apr_float64_t36_meanCls_3b.zarr_faiss_index.bin?download=1",
+    "metadata_url": "https://zenodo.org/records/17018992/files/Inphared_14Apr_float64_t36_meanCls_3b.zarr_faiss_metadata.json?download=1"
+  },
+  "esm2_t33_650M_UR50D": {
+    "faiss_index_url": "https://placeholder.url/esm2_t33_650M_faiss_index.bin",
+    "metadata_url": "https://placeholder.url/esm2_t33_650M_metadata.json"
+  },
+  "esm2_t30_150M_UR50D": {
+    "faiss_index_url": "https://placeholder.url/esm2_t30_150M_faiss_index.bin",
+    "metadata_url": "https://placeholder.url/esm2_t30_150M_metadata.json"
+  }
+}

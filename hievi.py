@@ -15,6 +15,9 @@ import hdbscan
 from utils.prodigal import *
 from scipy.spatial.distance import cdist
 from utils.plotter import *
+from config import get_model_config
+import urllib.request
+from pathlib import Path
 
 esm_model = EsmEmbedding()
 
@@ -24,13 +27,21 @@ def get_argument_parser():
     """
     parser = argparse.ArgumentParser(description="Process and cluster proteome representations.")
     parser.add_argument("--experiment_name", type=str, required=True, help="Experiment name prefix.")
-    parser.add_argument("--query_fasta_path", type=str, required=True, help="Experiment name prefix.")
-    parser.add_argument("--faiss_index_path", type=str, required=True, help="Path to FAISS index.")
+    parser.add_argument("--query_fasta_path", type=str, required=True, help="Path to query fasta.")
+    parser.add_argument("--model_name", type=str, required=True, help="Model name for FAISS index.")
+    parser.add_argument("--faiss_index_path", type=str, default=os.path.expanduser("~/.cache/hievi"), help="Path to FAISS index directory.")
     parser.add_argument("--output_folder", type=str, required=True, help="Output folder path.")
     parser.add_argument("--k_neighbours", type=int, default=16, help="Number of neighbors for FAISS search.")    
     parser.add_argument("--depth", type=int, default=3, help="Number of neighbors for FAISS search.")    
     return parser
 
+
+def download_if_missing(url, filepath):
+    """Download file if it doesn't exist."""
+    if not os.path.exists(filepath):
+        print(f"Downloading {url}...")
+        urllib.request.urlretrieve(url, filepath)
+        print(f"Downloaded to {filepath}")
 
 def main(args):
     """
@@ -38,6 +49,16 @@ def main(args):
     Args:
         args (argparse.Namespace): Parsed command-line arguments.
     """
+    # Setup paths and download if needed
+    os.makedirs(args.faiss_index_path, exist_ok=True)
+    model_config = get_model_config(args.model_name)
+    
+    faiss_bin_path = os.path.join(args.faiss_index_path, f"{args.model_name}.bin")
+    metadata_json_path = os.path.join(args.faiss_index_path, f"{args.model_name}.json")
+    
+    download_if_missing(model_config["faiss_index_url"], faiss_bin_path)
+    download_if_missing(model_config["metadata_url"], metadata_json_path)
+    
     print("Predicting genes... ")
     embeddings = process_multifasta(args.query_fasta_path,args.output_folder,esm_model)
 
@@ -53,11 +74,10 @@ def main(args):
     # 2. group and search for each group
     
     # Open and load the JSON file
-    json_file_path = args.faiss_index_path.replace("faiss_index.bin","faiss_metadata.json")
-    with open(json_file_path, 'r') as f:
+    with open(metadata_json_path, 'r') as f:
         metadata = json.load(f)
 
-    index = faiss.read_index(args.faiss_index_path)
+    index = faiss.read_index(faiss_bin_path)
     knn = args.k_neighbours
 
     first_nearest_distances, first_nearest_indices = index.search(query_mprs, knn)        
@@ -130,9 +150,13 @@ def main(args):
     pd.DataFrame({"accession":acc_db}).to_csv(os.path.join(args.output_folder,'relevant_accessions.csv'))
 
 
-if __name__ == "__main__":
+def cli():
+    """Command line interface."""
     parser = get_argument_parser()
-    args = parser.parse_args()  # NOT sys.argv[1:] manually
+    args = parser.parse_args()
     main(args)
+
+if __name__ == "__main__":
+    cli()
 
 
