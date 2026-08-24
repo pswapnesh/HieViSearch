@@ -128,6 +128,11 @@ def main(args):
     nx.write_gexf(G_full,os.path.join(args.output_folder,'hievi_network.gexf'))
     nearest_in_tree_df.to_csv(os.path.join(args.output_folder,args.experiment_name+'_nearest_in_tree.csv'))
     pd.DataFrame({"accession":acc_db}).to_csv(os.path.join(args.output_folder,'relevant_accessions.csv'))
+    # Save mprs and corresponding ids in a zarr store
+    zarr_path = os.path.join(args.output_folder, "mprs.zarr")
+    z_group = zarr.open_group(zarr_path, mode="w")
+    z_group.create_dataset("mprs", data=query_mprs, overwrite=True)
+    z_group.create_dataset("ids", data=np.array(query_phage_ids, dtype=object), object_codec=numcodecs.JSON() if hasattr(zarr, 'numcodecs') else None, overwrite=True)
 
 
 if __name__ == "__main__":
